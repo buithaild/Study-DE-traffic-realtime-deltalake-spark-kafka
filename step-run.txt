@@ -1,0 +1,17 @@
+- B1
+    hive-metastore
+    lần đầu: docker compose up -d
+    sau đấy chuyển IS_RESUME: "false" => IS_RESUME: "true"
+    mỗi lần tắt: docker compose down
+
+- B2: cd producer => python traffic_dirty_producer.py
+    TẠO TOPIC trên kafka:
+        docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --create --topic traffic-topic --bootstrap-server kafka:9092 --partitions 3 --replication-factor 1
+
+
+
+- B3: Tạo traffic_bronze => docker exec -it spark-worker /opt/spark/bin/spark-submit --conf spark.jars.ivy=/tmp/.ivy --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 /opt/spark-apps/traffic_bronze.py
+    
+    Tạo traffic_silver => docker exec -it spark-worker /opt/spark/bin/spark-submit --conf spark.jars.ivy=/tmp/.ivy --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 /opt/spark-apps/traffic_silver.py
+
+    Tạo traffic_gold => docker exec -it spark-worker /opt/spark/bin/spark-submit --conf spark.jars.ivy=/tmp/.ivy --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 /opt/spark-apps/traffic_gold.py
